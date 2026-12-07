@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8.0.0
+mir_eval>=0.7
+tqdm>=4.66.0
