@@ -228,6 +228,8 @@ def test_kaggle_notebooks_valid_and_clean() -> None:
         assert nb["nbformat"] == 4
         all_source = "\n".join("".join(c.get("source", [])) for c in nb["cells"])
         assert "https://github.com/EmilBBbbbbbb/Beats-and-strong-beats-ML.git" in all_source
+        assert "GITHUB_TOKEN" in all_source
+        assert "http.extraheader" in all_source
         assert "--log-file" in all_source
         assert "scripts/prepare_data.py" in all_source
         assert "scripts/train_baseline.py" in all_source
