@@ -23,8 +23,34 @@ DEFAULT_NOTEBOOK = _REPO_ROOT / "run_kaggle.ipynb"
 TERMINAL_STATES = {"complete", "error", "cancelacknowledged"}
 
 
+def _resolve_username_from_kaggle_cli() -> str | None:
+    """Resolve Kaggle username from `kaggle config view` (e.g. ACCESS_TOKEN auth)."""
+    try:
+        cli = find_kaggle_cli()
+        proc = subprocess.run(
+            [*cli, "config", "view"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        if proc.returncode == 0:
+            match = re.search(
+                r"^\s*-\s*username:\s*(\S+)\s*$",
+                proc.stdout,
+                flags=re.MULTILINE,
+            )
+            if match:
+                username = match.group(1).strip()
+                if username and username.lower() != "none":
+                    return username
+    except Exception:
+        pass
+    return None
+
+
 def resolve_kaggle_username(explicit: str | None = None) -> str:
-    """Resolve Kaggle username from CLI arg, env var, or kaggle.json."""
+    """Resolve Kaggle username from CLI arg, env var, kaggle.json, or `kaggle config view`."""
     if explicit and explicit.strip():
         return explicit.strip()
 
@@ -42,6 +68,10 @@ def resolve_kaggle_username(explicit: str | None = None) -> str:
                 return username
         except Exception as exc:
             raise ValueError(f"Failed to read Kaggle username from {kaggle_json}: {exc}") from exc
+
+    cli_user = _resolve_username_from_kaggle_cli()
+    if cli_user:
+        return cli_user
 
     raise ValueError(
         "Kaggle username not found. Pass --username, set KAGGLE_USERNAME, or place "

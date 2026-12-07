@@ -34,6 +34,10 @@ def test_resolve_kaggle_username_sources(tmp_path: Path, monkeypatch: pytest.Mon
     assert kaggle_push.resolve_kaggle_username(None) == "json_user"
 
     (tmp_path / "kaggle.json").unlink()
+    monkeypatch.setattr(kaggle_push, "_resolve_username_from_kaggle_cli", lambda: "emili123")
+    assert kaggle_push.resolve_kaggle_username(None) == "emili123"
+
+    monkeypatch.setattr(kaggle_push, "_resolve_username_from_kaggle_cli", lambda: None)
     with pytest.raises(ValueError):
         kaggle_push.resolve_kaggle_username(None)
 
