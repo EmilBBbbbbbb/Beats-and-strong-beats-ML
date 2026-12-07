@@ -18,3 +18,5 @@ venv/
 .venv/
 logs/
 *.log
+kaggle_output/
+kaggle_runner/
